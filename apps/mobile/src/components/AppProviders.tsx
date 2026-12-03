@@ -1,0 +1,55 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { getLocales } from 'expo-localization';
+import * as SplashScreen from 'expo-splash-screen';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { I18nProvider } from '@/i18n/I18nProvider';
+import { detectLocale, type Locale } from '@/i18n/strings';
+import { LibraryProvider } from '@/lib/library/LibraryProvider';
+import { DEFAULT_PREFERENCES, loadPreferences, savePreferences, type Preferences } from '@/lib/preferences';
+import { ThemeProvider } from '@/theme/ThemeProvider';
+import type { ThemeMode } from '@/theme/tokens';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** Loads saved preferences once, then renders the app with them applied. */
+export function AppProviders({ children }: { children: React.ReactNode }) {
+  const [prefs, setPrefs] = useState<Preferences | null>(null);
+  const latest = useRef<Preferences>(DEFAULT_PREFERENCES);
+
+  useEffect(() => {
+    let alive = true;
+    loadPreferences().then((loaded) => {
+      if (!alive) return;
+      latest.current = loaded;
+      setPrefs(loaded);
+      SplashScreen.hideAsync().catch(() => {});
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const onModeChange = useCallback((themeMode: ThemeMode) => {
+    latest.current = { ...latest.current, themeMode };
+    void savePreferences(latest.current);
+  }, []);
+
+  const onLocaleChange = useCallback((locale: Locale) => {
+    latest.current = { ...latest.current, locale };
+    void savePreferences(latest.current);
+  }, []);
+
+  if (!prefs) return null;
+
+  const initialLocale = prefs.locale ?? detectLocale(getLocales()[0]?.languageTag);
+
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider initialMode={prefs.themeMode} onModeChange={onModeChange}>
+        <I18nProvider initialLocale={initialLocale} onLocaleChange={onLocaleChange}>
+          <LibraryProvider>{children}</LibraryProvider>
+        </I18nProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}

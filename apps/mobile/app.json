@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "QURAN CLOUD",
+    "slug": "quran-cloud",
+    "scheme": "qurancloud",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "app.qurancloud.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B5D45",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["android.permission.POST_NOTIFICATIONS"],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      ["expo-audio", { "recordAudioAndroid": false, "microphonePermission": false }]
+    ]
+  }
+}
