@@ -1,101 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import {
-  requestNotificationPermissionsAsync,
-  setAudioModeAsync,
-  useAudioPlayer,
-  useAudioPlayerStatus,
-} from 'expo-audio';
+import { StyleSheet, Text, View } from 'react-native';
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { RoundButton, SKIP_SECONDS, SeekBar } from '@/components/PlayerControls';
 import { AppButton, Segmented } from '@/components/ui';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useBackgroundAudio } from '@/lib/audio/background';
 import { useLibrary } from '@/lib/library/LibraryProvider';
 import { formatTime } from '@/lib/library/validation';
 import { useTheme } from '@/theme/ThemeProvider';
-import { minTouchTarget, radius, spacing, typography } from '@/theme/tokens';
+import { spacing, typography } from '@/theme/tokens';
 
-const SKIP_SECONDS = 15;
 const SAVE_EVERY_SECONDS = 5;
 const SPEEDS = ['0.75', '1', '1.25', '1.5'] as const;
 type Speed = (typeof SPEEDS)[number];
 const speedOptions = SPEEDS.map((s) => ({ value: s, label: `${s}×` }));
-
-function SeekBar({
-  position,
-  duration,
-  label,
-  onSeek,
-}: {
-  position: number;
-  duration: number;
-  label: string;
-  onSeek: (seconds: number) => void;
-}) {
-  const { colors } = useTheme();
-  const [width, setWidth] = useState(0);
-  const fraction = duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
-  return (
-    <Pressable
-      accessibilityRole="adjustable"
-      accessibilityLabel={label}
-      accessibilityValue={{ min: 0, max: Math.floor(duration), now: Math.floor(position) }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(e) => {
-        const step = e.nativeEvent.actionName === 'increment' ? SKIP_SECONDS : -SKIP_SECONDS;
-        onSeek(Math.min(Math.max(0, position + step), duration));
-      }}
-      onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-      onPress={(e) => {
-        if (width > 0 && duration > 0) onSeek((e.nativeEvent.locationX / width) * duration);
-      }}
-      style={styles.seekTouch}
-    >
-      <View style={[styles.seekTrack, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
-        <View style={[styles.seekFill, { width: `${fraction * 100}%`, backgroundColor: colors.primary }]} />
-      </View>
-    </Pressable>
-  );
-}
-
-function RoundButton({
-  icon,
-  label,
-  onPress,
-  big = false,
-  disabled = false,
-}: {
-  icon: React.ComponentProps<typeof Ionicons>['name'];
-  label: string;
-  onPress: () => void;
-  big?: boolean;
-  disabled?: boolean;
-}) {
-  const { colors } = useTheme();
-  const size = big ? 72 : minTouchTarget + 4;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={[
-        styles.round,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: big ? colors.primary : colors.surfaceAlt,
-          opacity: disabled ? 0.4 : 1,
-        },
-      ]}
-    >
-      <Ionicons name={icon} size={big ? 34 : 24} color={big ? colors.onPrimary : colors.text} />
-    </Pressable>
-  );
-}
 
 /** Plays one of your own MP3 files, in the background too, and remembers where you stopped. */
 export default function AudioScreen() {
@@ -114,25 +34,7 @@ export default function AudioScreen() {
   const [loop, setLoop] = useState(false);
 
   // Keep playing with the screen off or the app in the background.
-  useEffect(() => {
-    void (async () => {
-      try {
-        await setAudioModeAsync({
-          playsInSilentMode: true,
-          shouldPlayInBackground: true,
-          interruptionMode: 'doNotMix',
-        });
-      } catch {
-        // Playback still works in the foreground.
-      }
-      try {
-        // Android 13 and newer needs this permission to show the playback notification.
-        if (Platform.OS === 'android') await requestNotificationPermissionsAsync();
-      } catch {
-        // Denied or unavailable: playback works, the notification may be hidden.
-      }
-    })();
-  }, []);
+  useBackgroundAudio();
 
   // Lock screen and notification controls. Android also stops background audio after about three minutes without them.
   const title = item?.title;
@@ -309,11 +211,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, paddingHorizontal: spacing.lg, justifyContent: 'space-around' },
   info: { gap: spacing.sm, alignItems: 'center' },
   seek: { gap: spacing.xs },
-  seekTouch: { minHeight: minTouchTarget, justifyContent: 'center' },
-  seekTrack: { height: 10, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  seekFill: { height: '100%' },
   times: { flexDirection: 'row', justifyContent: 'space-between' },
   transport: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  round: { alignItems: 'center', justifyContent: 'center' },
   options: { gap: spacing.md },
 });
