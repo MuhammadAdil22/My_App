@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/amiri-quran": "^0.4.1",
+    "@expo-google-fonts/noto-naskh-arabic": "^0.4.5",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "~58.1.0",
@@ -44,7 +46,7 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
+    "android": "expo run:android",
     "android:dev": "expo run:android",
     "typecheck": "tsc --noEmit",
     "test": "jest",

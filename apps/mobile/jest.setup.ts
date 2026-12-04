@@ -16,3 +16,9 @@ jest.mock('@expo/vector-icons', () => {
 jest.mock('@/lib/library/services', () => require('./test-utils/memoryServices'));
 jest.mock('react-native-pdf', () => require('./test-utils/mockPdf'));
 jest.mock('expo-audio', () => require('./test-utils/mockAudio'));
+
+// Fonts load from native code. Tests only need the app to start, so fonts count as loaded.
+jest.mock('expo-font', () => ({
+  ...jest.requireActual('expo-font'),
+  useFonts: () => [true, null],
+}));

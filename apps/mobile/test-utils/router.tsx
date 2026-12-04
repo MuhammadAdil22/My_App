@@ -8,6 +8,10 @@ import Cloud from '@/app/(tabs)/cloud';
 import Profile from '@/app/(tabs)/profile';
 import PdfScreen from '@/app/pdf/[id]';
 import AudioScreen from '@/app/audio/[id]';
+import ReaderScreen from '@/app/quran/[surah]';
+import SourcesScreen from '@/app/quran/sources';
+import ReciterScreen from '@/app/reciter/[slug]';
+import PlayScreen from '@/app/play/[slug]/[surah]';
 
 /**
  * The router test library keeps global state and runs on fake timers, so each
@@ -44,6 +48,10 @@ export async function mountApp() {
       '(tabs)/profile': Profile,
       'pdf/[id]': PdfScreen,
       'audio/[id]': AudioScreen,
+      'quran/[surah]': ReaderScreen,
+      'quran/sources': SourcesScreen,
+      'reciter/[slug]': ReciterScreen,
+      'play/[slug]/[surah]': PlayScreen,
     },
     { initialUrl: '/' },
   );
