@@ -1,5 +1,7 @@
 # Adding your own Quran PDF, books and MP3 files
 
+The app already has a built-in Quran (Read tab) and Saudi reciters (Listen tab). This page is about adding **your own** files on top of that.
+
 You can add files whenever you like. You do not need a new APK or a new build.
 
 ## How to add

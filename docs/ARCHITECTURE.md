@@ -134,3 +134,9 @@ The sandbox has no Android device or emulator, so anything involving real playba
 2. Reciter audio sources and licenses to approve for the public catalog.
 3. A Supabase project (URL and anon key) for Phase 2 testing. The service-role key stays on the server side only.
 4. Package name (for example `app.qurancloud`) and a Google Play developer account for Phase 9.
+
+## Update: built-in Quran and streamed reciters (Phase 3 and 4, local-first)
+
+- The Quran text, translations and the reciter catalogue are bundled as JSON in `apps/mobile/src/data/quran/` (see docs/QURAN_DATA_AND_AUDIO.md).
+  Bookmarks, notes, last read and listening progress are saved on the phone (`qc.quran.v1`); they move to the `bookmarks`, `notes`, `reading_progress` tables when sign-in and sync (Phase 7) are built.
+- Reciter audio is streamed from MP3Quran.net and never re-hosted. Not yet built: download for offline listening, verse-by-verse Follow Along (needs per-ayah audio and real timestamps), full-text search.
